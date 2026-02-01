@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ff4e8c, #ff9a9e);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: white;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 2.3rem;
+    margin-bottom: 20px;
+  }
+
+  .buttons {
+    position: relative;
+    width: 300px;
+    height: 180px;
+  }
+
+  button {
+    padding: 14px 26px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    position: absolute;
+  }
+
+  #yes {
+    background: #2ecc71;
+    left: 30px;
+  }
+
+  #no {
+    background: #e74c3c;
+    right: 30px;
+  }
+
+  .heart {
+    position: absolute;
+    bottom: -20px;
+    font-size: 20px;
+    animation: float 6s linear infinite;
+    opacity: 0.9;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-100vh); opacity: 0; }
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Neha 💕<br>Will you be my Valentine?</h1>
+
+<div class="buttons">
+  <button id="yes">Yes 💖</button>
+  <button id="no">No 💔</button>
+</div>
+
+<audio id="music" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-love.mp3">
+</audio>
+
+<canvas id="confetti"></canvas>
+
+<script>
+  const noBtn = document.getElementById("no");
+  const yesBtn = document.getElementById("yes");
+  const music = document.getElementById("music");
+
+  // Play music on first interaction
+  document.body.addEventListener("click", () => {
+    music.play();
+  }, { once: true });
+
+  function moveButton() {
+    const x = Math.random() * 220;
+    const y = Math.random() * 140;
+    noBtn.style.left = `${x}px`;
+    noBtn.style.top = `${y}px`;
+
+    const texts = ["Nope 😜", "Try again 😏", "Not happening 😌", "Haha 😈"];
+    noBtn.innerText = texts[Math.floor(Math.random() * texts.length)];
+  }
+
+  noBtn.addEventListener("mouseover", moveButton);
+  noBtn.addEventListener("touchstart", moveButton);
+
+  yesBtn.onclick = () => {
+    document.body.innerHTML = `
+      <h1>YAYYY!! 💕🥰</h1>
+      <p style="font-size:1.4rem;">
+        You just made me the happiest 😌❤️<br>
+        Happy Valentine’s Day 💘
+      </p>
+      <canvas id="confetti"></canvas>
+    `;
+    startConfetti();
+  };
+
+  // Floating hearts
+  setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+  }, 250);
+
+  // Confetti
+  function startConfetti() {
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const confetti = Array.from({ length: 150 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 6 + 2,
+      d: Math.random() * 50,
+      color: `hsl(${Math.random() * 360}, 100%, 50%)`
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confetti.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fillStyle = c.color;
+        ctx.fill();
+      });
+      update();
+    }
+
+    function update() {
+      confetti.forEach(c => {
+        c.y += Math.cos(c.d) + 1;
+        if (c.y > canvas.height) c.y = -10;
+      });
+    }
+
+    setInterval(draw, 20);
+  }
+</script>
+
+</body>
+</html>
